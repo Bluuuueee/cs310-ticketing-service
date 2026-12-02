@@ -1,11 +1,6 @@
-.venv/
 __pycache__/
-.pytest_cache/
-.secrets/
-.env
-.env.*
-.aws/
-config/
-dist/
-Final-Project.pdf
-submission/
+.venv/
+build/
+*.zip
+server/ticketing-config.ini
+log.txt
