@@ -11,7 +11,7 @@ def lambda_handler(event, context):
         concert = datatier.get_event(event_id)
         
         if concert is None:
-            return {"statusCode": 400, "body": json.dumps({"message": "no such event"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "event not found"})}
 
         now = int(time.time() * 1000)
         seats = []

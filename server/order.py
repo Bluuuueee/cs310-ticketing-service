@@ -2,14 +2,13 @@ import json
 
 import datatier
 
-
 def lambda_handler(event, context):
     try:
         order_id = event["pathParameters"]["order_id"]
 
         order = datatier.get_order(order_id)
         if order is None:
-            return {"statusCode": 400, "body": json.dumps({"message": "no such order"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "order not found"})}
 
         tickets = {}
         if order["order_status"] == "confirmed":

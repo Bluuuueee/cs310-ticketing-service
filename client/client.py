@@ -46,15 +46,6 @@ print()
 print("**starting**")
 print()
 
-print("initializing:")
-success = ticketing.initialize('ticketing-client-config.ini')
-print(success)
-
-if not success:
-  print("**ERROR: ticketing failed to initialize, check log for errors")
-  sys.exit(0)
-
-print()
 
 #
 # get_seats:
@@ -69,8 +60,7 @@ try:
     print(seat)
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 print()
 
@@ -86,8 +76,7 @@ try:
   print(f"conflicts: {conflicts}")
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 print()
 
@@ -104,8 +93,7 @@ try:
   print(f"expires_at: {expires_at}")
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 print()
 
@@ -123,8 +111,7 @@ try:
     print(f"order_id: {order_id}")
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 print()
 
@@ -151,8 +138,7 @@ try:
       print(ticket)
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 print()
 
@@ -170,8 +156,7 @@ try:
     print(ticketing.post_scan(ticket_code, "south"))
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 #
 # done:

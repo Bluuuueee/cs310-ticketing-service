@@ -44,17 +44,19 @@ def lambda_handler(event, context):
     try:
         event_id = event["pathParameters"]["event_id"]
         if event["body"] is None:
-            return {"statusCode": 400, "body": json.dumps({"message": "request has no body"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "missing request body"})}
         body = json.loads(event["body"])
         buyer_id = body.get("buyer_id")
         party_size = body.get("party_size")
 
-        if not buyer_id or party_size not in [1, 2, 3, 4]:
-            return {"statusCode": 400, "body": json.dumps({"message": "need buyer_id and a party_size from 1 to 4"})}
+        if not buyer_id:
+            return {"statusCode": 400, "body": json.dumps({"message": "missing buyer_id"})}
+        if party_size not in [1, 2, 3, 4]:
+            return {"statusCode": 400, "body": json.dumps({"message": "party_size must be 1-4"})}
 
         concert = datatier.get_event(event_id)
         if concert is None:
-            return {"statusCode": 400, "body": json.dumps({"message": "no such event"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "event not found"})}
 
         hold_id = str(uuid.uuid4())
 
@@ -62,7 +64,7 @@ def lambda_handler(event, context):
         seats = datatier.get_seats(event_id)
         seat_ids = best_block(seats, party_size, concert["num_rows"], concert["seats_per_row"], now)
         if len(seat_ids) == 0:
-            return {"statusCode": 400, "body": json.dumps({"message": "no seats available together"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "no adjacent seats available"})}
 
         expires_at = now + 30 * 1000
         if concert["mode"] == "naive":
@@ -77,7 +79,7 @@ def lambda_handler(event, context):
 
         # unsuccessful
         datatier.add_conflict(event_id)
-        return {"statusCode": 400, "body": json.dumps({"message": "reservation failed, try again"})}
+        return {"statusCode": 400, "body": json.dumps({"message": "seats taken, try again"})}
 
     except Exception as err:
         print("ERROR:", str(err))

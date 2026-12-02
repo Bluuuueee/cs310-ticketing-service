@@ -166,15 +166,6 @@ print()
 print("**starting**")
 print()
 
-print("initializing:")
-success = ticketing.initialize('ticketing-client-config.ini')
-print(success)
-
-if not success:
-  print("**ERROR: ticketing failed to initialize, check log for errors")
-  sys.exit(0)
-
-print()
 
 command = sys.argv[1] if len(sys.argv) > 1 else ""
 args = sys.argv[2:]
@@ -200,8 +191,7 @@ try:
     usage()
 
 except Exception as err:
-  print("CLIENT ERROR:")
-  print(str(err))
+  print(f"error: {err}")
 
 #
 # done:

@@ -1,6 +1,6 @@
 #
 # Unit tests for ticketing API functions, run against the live web
-# service. Run client/seed.py first: the tests expect a fresh
+# service. Run scripts/seed.py first: the tests expect a fresh
 # avengers-doomsday event (5 rows of 10, correct mode).
 #
 # Modeled on the PhotoApp tests (Prof. Joe Hummel, Northwestern
@@ -24,22 +24,12 @@ EVENT_ID = "avengers-doomsday"
 class TicketingTests(unittest.TestCase):
     #
     # NOTE: a unit test must start with "test" in order to be
-    # discovered by Python's unit testing framework. Tests run
-    # in name order, so test_01 initializes for the rest.
+    # discovered by Python's unit testing framework.
     #
 
   def test_01(self):
     print()
-    print("** test_01: initialize **")
-
-    success = ticketing.initialize('ticketing-client-config.ini')
-    self.assertEqual(success, True)
-
-    print("test passed!")
-
-  def test_02(self):
-    print()
-    print("** test_02: get_seats **")
+    print("** test_01: get_seats **")
 
     (name, mode, seats) = ticketing.get_seats(EVENT_ID)
 
@@ -50,18 +40,18 @@ class TicketingTests(unittest.TestCase):
 
     print("test passed!")
 
-  def test_03(self):
+  def test_02(self):
     print()
-    print("** test_03: get_seats, no such event **")
+    print("** test_02: get_seats, event not found **")
 
     with self.assertRaises(ValueError):
       ticketing.get_seats("no-such-event")
 
     print("test passed!")
 
-  def test_04(self):
+  def test_03(self):
     print()
-    print("** test_04: post_hold **")
+    print("** test_03: post_hold **")
 
     (hold_id, seat_ids, expires_at) = ticketing.post_hold(EVENT_ID, "test-buyer", 2)
 
@@ -70,36 +60,36 @@ class TicketingTests(unittest.TestCase):
 
     print("test passed!")
 
-  def test_05(self):
+  def test_04(self):
     print()
-    print("** test_05: post_hold, bad party size **")
+    print("** test_04: post_hold, bad party size **")
 
     with self.assertRaises(ValueError):
       ticketing.post_hold(EVENT_ID, "test-buyer", 9)
 
     print("test passed!")
 
-  def test_06(self):
+  def test_05(self):
     print()
-    print("** test_06: post_checkout, no such hold **")
+    print("** test_05: post_checkout, hold not found **")
 
     with self.assertRaises(ValueError):
       ticketing.post_checkout(EVENT_ID, "no-such-hold", "test-buyer", uuid.uuid4().hex)
 
     print("test passed!")
 
-  def test_07(self):
+  def test_06(self):
     print()
-    print("** test_07: get_order, no such order **")
+    print("** test_06: get_order, order not found **")
 
     with self.assertRaises(ValueError):
       ticketing.get_order("no-such-order")
 
     print("test passed!")
 
-  def test_08(self):
+  def test_07(self):
     print()
-    print("** test_08: post_scan, fake ticket **")
+    print("** test_07: post_scan, fake ticket **")
 
     (result, seat_id, first_gate, first_used_at) = ticketing.post_scan("not-a-real-code", "north")
 
@@ -108,9 +98,9 @@ class TicketingTests(unittest.TestCase):
 
     print("test passed!")
 
-  def test_09(self):
+  def test_08(self):
     print()
-    print("** test_09: get_stats **")
+    print("** test_08: get_stats **")
 
     (mode, seats, orders, double_booked, conflicts) = ticketing.get_stats(EVENT_ID)
 

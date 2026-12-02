@@ -30,7 +30,8 @@ client/
   demo.py                       one command per run, for the race-condition demos
   tests.py                      tests the API functions against the live service
   ticketing-client-config.ini   URL of the web service
-  seed.py                       creates an event and its seats
+scripts/
+  seed.py          creates an event and its seats, straight in DynamoDB
 tests/             server unit tests, no AWS needed
 ```
 
@@ -100,12 +101,12 @@ done
 
 ## Run
 
-Put your invoke URL in `client/ticketing-client-config.ini`, under `[client]` as `webservice` (no trailing slash). Run the client from the `client` folder, since it reads its config from there and writes errors to `log.txt`. Then:
+Put your invoke URL in `client/ticketing-client-config.ini`, under `[client]` as `webservice` (no trailing slash). Run the client from the `client` folder (it writes errors to `log.txt` in the current folder). Then:
 
 ```bash
-pip install pymysql requests tenacity
+pip install boto3 requests
 cd client
-python3 seed.py             # uses ../server/ticketing-config.ini
+python3 ../scripts/seed.py  # uses your AWS credentials
 python3 client.py           # seats, stats, hold, checkout, order, two scans
 python3 demo.py buy avengers-doomsday matt 2 you@example.com   # email is optional
 python3 demo.py seats avengers-doomsday
@@ -116,7 +117,7 @@ Web page: open your invoke URL with a trailing slash, e.g. `https://abc123.execu
 
 ## Demo
 
-Run these from the `client` folder. Make the events by changing `event_id` and `mode` in `seed.py` and running it, e.g. `correct-1` and `naive-1`. Re-running it on an event wipes that event's orders and tickets, so it starts fresh. The `&` runs commands at the same time.
+Run these from the `client` folder. Make the events by changing `event_id` and `mode` in `scripts/seed.py` and running it (`python3 ../scripts/seed.py`), e.g. `correct-1` and `naive-1`. Re-running it on an event wipes that event's orders and seats, so it starts fresh. The `&` runs commands at the same time.
 
 10 buyers at once:
 
@@ -143,6 +144,6 @@ Server unit tests (need `pymysql` installed, no database), from the top folder: 
 
 ## Known limits
 
-- Everyone computes the same best seats, so many buyers at once collide. A hold makes one try: if another buyer gets a seat first, it returns "reservation failed, try again" (and counts a conflict), even though other seats may still be free.
+- Everyone computes the same best seats, so many buyers at once collide. A hold makes one try: if another buyer gets a seat first, it returns "seats taken, try again" (and counts a conflict), even though other seats may still be free.
 - No login: the buyer ID is whatever the client sends.
 - Every row in an event has the same number of seats.

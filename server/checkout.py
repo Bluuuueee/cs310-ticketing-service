@@ -11,7 +11,7 @@ def lambda_handler(event, context):
         event_id = event["pathParameters"]["event_id"]
         hold_id = event["pathParameters"]["hold_id"]
         if event["body"] is None:
-            return {"statusCode": 400, "body": json.dumps({"message": "request has no body"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "missing request body"})}
         body = json.loads(event["body"])
         buyer_id = body.get("buyer_id")
         order_id = body.get("order_id")
@@ -28,7 +28,7 @@ def lambda_handler(event, context):
                 seat_ids.append(seat["seat_id"])
 
         if len(seat_ids) == 0:
-            return {"statusCode": 400, "body": json.dumps({"message": "no such hold"})}
+            return {"statusCode": 400, "body": json.dumps({"message": "hold not found"})}
 
         codes = {}
         for seat_id in seat_ids:
